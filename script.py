@@ -1,33 +1,33 @@
-import requests
-from bs4 import BeautifulSoup
 import pandas as pd
+import matplotlib.pyplot as plt
 
-data = []
+# Load your scraped data
+df = pd.read_csv('quotes.csv')
 
-# Loop through pages 1 to 3
-for page in range(1, 4):
-    url = f"http://quotes.toscrape.com/page/{page}/"
-    print(f"Scraping page {page}...")
-    
-    response = requests.get(url)
-    soup = BeautifulSoup(response.text, 'html.parser')
-    
-    quote_elements = soup.find_all('div', class_='quote')
-    
-    for element in quote_elements:
-        text = element.find('span', class_='text').text
-        author = element.find('small', class_='author').text
-        
-        # Extract tags for each quote
-        tag_elements = element.find_all('a', class_='tag')
-        tags = [tag.text for tag in tag_elements]
-        tag_string = ", ".join(tags) # Join multiple tags into a single string
-        
-        data.append({'Quote': text, 'Author': author, 'Tags': tag_string})
+print("--- QUOTES DATASET ANALYSIS ---\n")
 
-# Create a DataFrame and export to CSV
-df = pd.DataFrame(data)
-df.to_csv('quotes.csv', index=False)
+# 1. Total number of quotes
+total_quotes = len(df)
+print(f"Total Quotes: {total_quotes}")
 
-print(f"\nSuccessfully scraped {len(df)} quotes with tags and saved to quotes.csv!")
-print(df.head())
+# 2. Number of unique authors
+unique_authors = df['Author'].nunique()
+print(f"Unique Authors: {unique_authors}")
+
+# 3. Top authors with the most quotes
+top_authors = df['Author'].value_counts().head(5)
+print("\nTop Authors:")
+print(top_authors)
+
+# 4. Generate and save a chart visualization
+plt.figure(figsize=(8, 5))
+top_authors.plot(kind='bar', color='skyblue', edgecolor='black')
+plt.title('Top 5 Authors by Number of Quotes', fontsize=14)
+plt.xlabel('Author', fontsize=12)
+plt.ylabel('Number of Quotes', fontsize=12)
+plt.xticks(rotation=45, ha='right')
+plt.tight_layout()
+
+# Save the chart as an image file
+plt.savefig('top_authors.png')
+print("\nChart successfully generated and saved as top_authors.png!")
